@@ -9,6 +9,9 @@ use zellij_tile::{
 pub struct TabIndex(pub usize);
 
 #[derive(Clone)]
+pub struct TabId(pub usize);
+
+#[derive(Clone)]
 pub struct SessionName(pub String);
 
 pub fn pane_id_from_pane(pane_info: &PaneInfo) -> PaneId {

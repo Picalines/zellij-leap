@@ -30,6 +30,7 @@ keybinds {
                 floating true
                 // Defaults:
                 leap_target "tab"
+                leap_attention "show"
                 leap_on_no_match "reset"
                 leap_on_pane_unfocus "none"
                 leap_on_escape "close"
@@ -72,6 +73,7 @@ If the character sequence is too long, you can use manual selection
 ## Options
 
 - `leap_target` - see the "Targets" section
+- `leap_attention` - `show` renders colored attention markers, `hide` hides them
 - `leap_on_no_match` - behavior when no match is found: `reset`, `close`, or `hide_floating_panes`
 - `leap_on_pane_unfocus` - behavior when the pane loses focus: `none` or `close`
 - `leap_on_escape` - behavior of the escape key: `close`, `reset_or_close` , `hide_floating_panes` or `reset_or_hide_floating_panes`

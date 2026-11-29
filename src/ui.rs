@@ -1,4 +1,5 @@
-use owo_colors::OwoColorize;
+use owo_colors::{OwoColorize, Styled};
+use zellij_tile::prelude::{AttentionStatus, GlobalAttention};
 
 use crate::{config::*, matching::*, state::*};
 
@@ -37,6 +38,11 @@ pub fn render(state: &LeapState, rows: usize, cols: usize) {
     };
 
     let prefix_width = 2;
+    let marker_width = match state.config.attention {
+        AttentionVisibility::Show => 2,
+        _ => 0,
+    };
+
     let width = text_width(hint_text)
         .max(
             state
@@ -53,6 +59,7 @@ pub fn render(state: &LeapState, rows: usize, cols: usize) {
                     prefix_width
                         + text_width(target.name.str())
                         + render_target_detail(target).map(text_width).unwrap_or(0)
+                        + marker_width
                 })
                 .max()
                 .unwrap_or(0),
@@ -83,10 +90,15 @@ pub fn render(state: &LeapState, rows: usize, cols: usize) {
         print!("{}", prefix);
 
         let detail = render_target_detail(target).unwrap_or("");
+        let marker = state
+            .last_attention
+            .as_ref()
+            .map(|attention| render_attention_marker(attention, target))
+            .unwrap_or("".white().into_styled());
 
         if !*target.being_matched {
             println!(
-                "{}{}",
+                "{}{}{marker}",
                 target.name.str().dimmed().strikethrough(),
                 detail.dimmed().strikethrough()
             );
@@ -94,7 +106,7 @@ pub fn render(state: &LeapState, rows: usize, cols: usize) {
         }
 
         if target.name.is_pending() {
-            println!("{}{}", target.name.str(), detail.dimmed());
+            println!("{}{}{marker}", target.name.str(), detail.dimmed());
             continue;
         }
 
@@ -115,7 +127,7 @@ pub fn render(state: &LeapState, rows: usize, cols: usize) {
             print!("{}", END_MATCH_CHAR.white().underline());
         }
 
-        println!("{}", detail.dimmed());
+        println!("{}{marker}", detail.dimmed());
     }
 }
 
@@ -142,9 +154,44 @@ fn render_target_detail(target: &LeapTarget) -> Option<&str> {
     Some(target_detail)
 }
 
+fn render_attention_marker(
+    attention: &GlobalAttention,
+    target: &LeapTarget,
+) -> Styled<&'static &'static str> {
+    let status = match &target.location {
+        LeapLocation::Tab { tab_id, .. } => attention
+            .items
+            .iter()
+            .filter(|entry| entry.is_current && entry.item.tab_id == tab_id.0 && entry.is_counted())
+            .map(|entry| entry.item.attention.status)
+            .max(),
+        LeapLocation::Pane { pane_id, .. } => attention
+            .find(&attention.current_session, pane_id)
+            .map(|entry| entry.item.attention.effective_status()),
+        LeapLocation::Session {
+            session_name,
+            is_alive: true,
+        } => attention
+            .session(&session_name.0)
+            .map(|session| session.attention.status),
+        LeapLocation::Session {
+            is_alive: false, ..
+        } => None,
+    };
+
+    match status.unwrap_or_default() {
+        AttentionStatus::NeedsYou => " !".yellow().into_styled(),
+        AttentionStatus::Failed => " x".red().into_styled(),
+        AttentionStatus::Done => " v".green().into_styled(),
+        AttentionStatus::Working => " >".cyan().into_styled(),
+        _ => "".white().into_styled(),
+    }
+}
+
 fn text_width(str: &str) -> usize {
     str.chars().count()
 }
+
 fn start_centered_render(
     total_rows: usize,
     total_cols: usize,

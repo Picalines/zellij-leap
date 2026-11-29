@@ -3,6 +3,7 @@ use strum::{EnumIter, EnumString, IntoEnumIterator, IntoStaticStr};
 
 pub struct LeapConfig {
     pub target: LeapTargetKind,
+    pub attention: AttentionVisibility,
     pub no_match_behavior: NoMatchBehavior,
     pub pane_unfocus_behavior: PaneUnfocusBehavior,
     pub escape_behavior: EscapeBehavior,
@@ -13,6 +14,7 @@ impl Default for LeapConfig {
     fn default() -> Self {
         Self {
             target: LeapTargetKind::Tab,
+            attention: AttentionVisibility::Show,
             no_match_behavior: NoMatchBehavior::Reset,
             pane_unfocus_behavior: PaneUnfocusBehavior::None,
             escape_behavior: EscapeBehavior::Close,
@@ -38,6 +40,13 @@ pub enum NoMatchBehavior {
     Reset,
     Close,
     HideFloatingPanes,
+}
+
+#[derive(EnumString, EnumIter, IntoStaticStr)]
+#[strum(serialize_all = "snake_case")]
+pub enum AttentionVisibility {
+    Hide,
+    Show,
 }
 
 #[derive(EnumString, EnumIter, IntoStaticStr)]
@@ -70,6 +79,7 @@ impl LeapConfig {
 
         Ok(Self {
             target: Self::parse_str_enum(&configuration, "leap_target", default.target)?,
+            attention: Self::parse_str_enum(&configuration, "leap_attention", default.attention)?,
             no_match_behavior: Self::parse_str_enum(
                 &configuration,
                 "leap_on_no_match",

@@ -9,6 +9,7 @@ pub struct LeapState {
     pub last_panes: Option<PaneManifest>,
     pub last_tabs: Option<Vec<TabInfo>>,
     pub last_sessions: Option<SessionListSnapshot>,
+    pub last_attention: Option<GlobalAttention>,
     pub is_pane_focused: bool,
     pub error: Option<String>,
 }
@@ -23,7 +24,9 @@ pub struct LeapTarget {
 #[derive(Clone)]
 pub enum LeapLocation {
     Tab {
+        // zellij_tile doesn't give a function "switch to tab by id", so we keep them both
         tab_index: TabIndex,
+        tab_id: TabId,
     },
     Pane {
         pane_id: PaneId,

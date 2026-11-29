@@ -33,6 +33,10 @@ impl ZellijPlugin for LeapState {
             EventType::PermissionRequestResult,
             EventType::TabUpdate,
         ]);
+
+        if matches!(self.config.attention, AttentionVisibility::Show) {
+            subscribe(&[EventType::GlobalAttentionUpdate]);
+        }
     }
 
     fn update(&mut self, event: Event) -> bool {
@@ -43,6 +47,10 @@ impl ZellijPlugin for LeapState {
                 self.handle_permissions_update(permissions)
             }
             Event::TabUpdate(tabs) => self.handle_tab_update(tabs),
+            Event::GlobalAttentionUpdate(attention) => {
+                self.last_attention = Some(attention);
+                true
+            }
             _ => false,
         }
     }
@@ -321,6 +329,7 @@ impl LeapState {
             current: tab.active,
             location: LeapLocation::Tab {
                 tab_index: TabIndex(tab.position),
+                tab_id: TabId(tab.tab_id),
             },
         })
         .collect()

@@ -1,0 +1,17 @@
+#!/usr/bin/env bash
+#MISE description="Simulate a Zellij pane status with OSC 7501"
+#MISE raw=true
+#MISE quiet=true
+#USAGE arg "<state>" {
+#USAGE   choices "working" "blocked" "done" "error" "idle" "clear"
+#USAGE }
+
+printf '\033]7501;state=%s:app=zellij-leap\033\\' "$usage_state"
+case "$usage_state" in
+  working|blocked)
+    printf 'Press Enter to end the simulation.\n'
+    if read -r reply; then
+      printf '\033]7501;state=idle\033\\'
+    fi
+    ;;
+esac
